@@ -1,3 +1,4 @@
+Q1--display all records from the sales table
 CREATE TABLE sales(
       sale_id INT,
 	  date DATE,
@@ -8,13 +9,15 @@ CREATE TABLE sales(
 
 SELECT * FROM sales;
 
+Q2--Count total records--
 SELECT COUNT(*)
 FROM sales;
 
+Q3--display first 10 records--
 SELECT * FROM sales LIMIT 10;
 
 DROP TABLE products;
-
+Q4--display all products--
 CREATE TABLE products(
            product_id INT,
 		   product_name VARCHAR(100),
@@ -25,9 +28,11 @@ CREATE TABLE products(
 
 SELECT * FROM products;	
 
+Q5-- count total products--
 SELECT COUNT(*)
 FROM products;
 
+Q6--display all stores--
 CREATE TABLE stores(
              store_id INT,
 			 store_name VARCHAR(100),
@@ -38,19 +43,23 @@ CREATE TABLE stores(
 
 SELECT * FROM stores;
 
+Q7--count total stores--
 SELECT COUNT(*)
 FROM stores;
 
-
+Q8--display all inventory records--
 CREATE TABLE inventory(
          store_id INT,
 		 product_id INT,
 		 stock_on_hand INT
 );		 
 SELECT * FROM inventory;
+
+Q9--count total inventory records--
 SELECT COUNT(*)
 FROM inventory;
 
+Q10--Create products raw table--
 CREATE TABLE products_raw(
            product_id INT,
 		   product_name VARCHAR(100),
@@ -59,25 +68,30 @@ CREATE TABLE products_raw(
 		   product_price TEXT
 );		   
 
+Q11-- total transactions and unit sold--
 SELECT COUNT(*) AS total_transactions,SUM(units) AS units_sold
 FROM sales s;
 
+Q12-- calculate total revenue--
 SELECT SUM(s.units*p.product_price) AS total_revenue
 FROM sales s
 INNER JOIN products p
 ON s.product_id=p.product_id;
 
+Q13--calculate total profit--
 SELECT SUM((p.product_price-p.product_cost)*s.units) AS total_profit
 FROM sales s
 INNER JOIN products p
 ON s.product_id=p.product_id;
 
+Q14--product wise total units sold and revenue--
 SELECT p.product_id,p.product_name,SUM(s.units) AS total_units_sold,SUM(s.units*p.product_price) AS total_revenue
 FROM products p
 INNER JOIN sales s
 ON p.product_id=s.product_id
 GROUP BY p.product_id,p.product_name;
 
+Q15--top 10 products by revenue--
 SELECT p.product_id,p.product_name,SUM(s.units*p.product_price) AS total_revenue
 FROM sales s
 INNER JOIN products p
@@ -85,8 +99,7 @@ ON s.product_id=p.product_id
 GROUP BY p.product_id,p.product_name
 ORDER BY total_revenue DESC LIMIT 10;
 
--- Q6. Top 10 Most Profitable Products
-
+-- Q16. Top 10 Most Profitable Products
 SELECT
     p.product_id,
     p.product_name,
@@ -102,8 +115,7 @@ GROUP BY
 ORDER BY total_profit DESC
 LIMIT 10;
 
--- Q7. Year-wise and Month-wise Revenue and Profit
-
+-- Q17. Year-wise and Month-wise Revenue and Profit
 SELECT
     EXTRACT(YEAR FROM s.sale_date) AS year,
     EXTRACT(MONTH FROM s.sale_date) AS month,
@@ -119,8 +131,7 @@ ORDER BY
     year,
     month;
 
--- Q8. Store-wise Sales Performance
-
+-- Q18. Store-wise Sales Performance
 SELECT
     st.store_id,
     st.store_name,
@@ -138,8 +149,7 @@ GROUP BY
 ORDER BY total_revenue DESC; 
 
 
--- Q9. Stores with Revenue Greater Than 100,000
-
+-- Q19. Stores with Revenue Greater Than 100,000
 SELECT
     st.store_id,
     st.store_name,
@@ -156,8 +166,7 @@ HAVING SUM(s.units * p.product_price) > 100000
 ORDER BY total_revenue DESC;
 
 
--- Q10. Products That Have Never Been Sold
-
+-- Q20. Products That Have Never Been Sold
 SELECT
     p.product_id,
     p.product_name,
@@ -167,8 +176,7 @@ LEFT JOIN sales s
     ON p.product_id = s.product_id
 WHERE s.product_id IS NULL;
 
--- Q11. Sales Count and Total Units for Every Product
-
+-- Q21. Sales Count and Total Units for Every Product
 SELECT
     p.product_id,
     p.product_name,
@@ -182,8 +190,7 @@ GROUP BY
     p.product_name
 ORDER BY sales_count DESC;
 
--- Q12. Average Revenue per Transaction
-
+-- Q22. Average Revenue per Transaction
 SELECT
     AVG(s.units * p.product_price) AS average_transaction_revenue
 FROM sales s
@@ -191,8 +198,7 @@ INNER JOIN products p
     ON s.product_id = p.product_id;
 
 
--- Q13. Category-wise Revenue and Profit
-
+-- Q23. Category-wise Revenue and Profit
 SELECT
     p.product_category,
     SUM(s.units * p.product_price) AS total_revenue,
@@ -219,7 +225,7 @@ JOIN products p
     ON s.product_id = p.product_id
 GROUP BY p.product_category;
 
-
+Q25--top 3 products by revenue--
 WITH product_revenue AS (
     SELECT
         p.product_category,
@@ -252,31 +258,7 @@ FROM ranked_products
 WHERE product_rank <= 3
 ORDER BY product_category, product_rank;
 
-
-WITH store_revenue AS (
-    SELECT
-        s.store_id,
-        SUM(s.units * p.product_price) AS store_revenue
-    FROM sales s
-    JOIN products p
-        ON s.product_id = p.product_id
-    GROUP BY s.store_id
-)
-SELECT
-    store_id,
-    store_revenue,
-    (
-        SELECT AVG(store_revenue)
-        FROM store_revenue
-    ) AS average_store_revenue
-FROM store_revenue
-WHERE store_revenue > (
-    SELECT AVG(store_revenue)
-    FROM store_revenue
-)
-ORDER BY store_revenue DESC;
-
-
+Q26--stores with revenue above average--
 WITH store_revenue AS (
     SELECT
         s.store_id,
@@ -300,7 +282,7 @@ CROSS JOIN average_revenue ar
 WHERE sr.store_revenue > ar.avg_revenue
 ORDER BY sr.store_revenue DESC;
 
-
+Q27--monthly revenue and previous revenue--
 WITH monthly_revenue AS (
     SELECT
         DATE_TRUNC('month', s.sale_date)::date AS sales_month,
@@ -327,6 +309,7 @@ SELECT
 FROM previous_month
 ORDER BY sales_month;
 
+Q28--product monthly revenue changes--
 WITH monthly_revenue AS (
     SELECT
         s.product_id,
@@ -359,7 +342,7 @@ SELECT
 FROM previous_month
 ORDER BY product_id, sales_month;
 
-
+Q29--monthly revenue growth--
 WITH monthly_revenue AS (
     SELECT
         s.product_id,
@@ -372,7 +355,6 @@ WITH monthly_revenue AS (
         s.product_id,
         DATE_TRUNC('month', s.sale_date)::date
 ),
-
 previous_month AS (
     SELECT
         product_id,
@@ -384,7 +366,6 @@ previous_month AS (
         ) AS previous_month_revenue
     FROM monthly_revenue
 ),
-
 revenue_change AS (
     SELECT
         product_id,
@@ -407,7 +388,7 @@ SELECT
 FROM revenue_change
 ORDER BY product_id, sales_month;
 
-
+Q30--monthly store revenue vs average revenue--
 WITH monthly_store_revenue AS (
     SELECT
         s.store_id,
@@ -439,6 +420,7 @@ SELECT
 FROM store_average
 ORDER BY sales_month, revenue_difference DESC;
 
+Q31--best sales month per store--
 WITH monthly_revenue AS(
                      SELECT st.store_id,DATE_TRUNC('month',s.date)::date AS sales_month,
 					 SUM(s.units*p.product_price) AS monthly_revenue
@@ -449,7 +431,16 @@ WITH monthly_revenue AS(
 ),
 ranked_months AS(
                   SELECT store_id,sales_month,monthly_revenue,RANK() OVER(
-                             
+                             PARTITION BY store_id
+	                        ORDER BY monthly_revenue DESC
+	) AS revenue_rank
+	FROM monthly_revenue
+)
+SELECT * FROM ranked_months
+WHERE revenue_rank=1
+ORDER BY store_id;
+
+Q32--categorize sales based on units sold--	
 SELECT store_id,SUM(units) AS total_units,
                 SUM(
                     CASE
@@ -461,7 +452,7 @@ FROM sales
 GROUP BY store_id
 ORDER BY store_id;
 
-
+Q33--products never sold in ludhiana--
 SELECT p.product_id,p.product_name
 FROM products p
 WHERE NOT EXISTS(
